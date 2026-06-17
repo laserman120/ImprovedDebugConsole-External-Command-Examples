@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ToniMacaroni/RedLoader/main/MetadataSchema.json",
+  "id": "ImprovedDebugConsole___External_Command_Examples",
+  "author": "GLaD0S",
+  "version": "1.0.0",
+  "description": "Examples for the ImprovedDebugConsole mod",
+  "gameVersion": "1.0.0",
+  "type": "Mod",
+  "url": "..."
+}
