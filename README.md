@@ -19,6 +19,12 @@ Arguments must be passed as strings using the following syntax: `"[ArgName]:[Arg
 * `"Amount?:Integer"` → Optional argument, UI shows `[Amount]`, no autocomplete pool (just hints at a number).
 * `"State:On/Off"` → Required argument, UI shows `<State>`, autocompletes `on` and `off`.
 
+For consistency it is generally recommended that if a default keyword pool is used the Argument Name should be identical to the Argument Type
+**Examples:**
+* `"On/Off:On/Off"` → UI shows `<On/Off>`, autocompletes for On/Off.
+* `"Season:Season"` → UI shows `<Season>`, autocompletes for the types of season.
+All base game commands follow this pattern.
+
 ---
 
 ### 1. Static Keyword Pools
@@ -38,6 +44,13 @@ These types use hardcoded lists of strings to provide exact autocomplete suggest
 | **`TryCatchMode`** | `try`, `notry` | WorkScheduler try-catch toggles. |
 | **`AnimShowType`** | `states`, `clips`, `on`, `off` | AI Animation overlay states. |
 | **`RadarType`** | `on`, `type`, `verbose`, `fish`, `off` | AI Radar overlay states. |
+| **`True/False`** | `true`, `false` | Standard boolean values. |
+| **`Intensity/Off`** | `off`, `stop`, `0,1`, `0,5`, `1,0` | Wind intensity overrides. (Float) |
+| **`Float/Off`** | `off`, `0,5`, `2,0` | Multiplier overrides. (Float) |
+| **`CloudProfile`** | `random`, `idle`, `growingclouds`, `reducingclouds`, `raining` | Sky and cloud profiles. |
+| **`LODType`** | `Trees`, `SmallTree`, `Bush`, `SmallBush`, `Rocks`, `SmallRocks`, `Plant`, `Moss`, `PickUps`, `BuiltStructure`, `CaveEntrance`, `MediumCave`, `SmallCave`, `Cliffs` | LOD settings categories. |
+| **`PostProcessType`** | `ContactShadows`, `MicroShadowing`, `ScreenSpaceReflection`, `ChromaticAberration`, `ScreenSpaceAmbientOcclusion` | Post-processing volume components. |
+| **`WorldObjectState`**| `Default`, `Cleared`, `Damaged`, `Destroyed`, `Burning` | Physical states for world objects. |
 
 ---
 
@@ -50,6 +63,7 @@ These types populate their autocomplete lists automatically by indexing the game
 | **`CharacterType`** | `VailActorTypeId` | Cannibals, Creepies, Animals, and Companions. |
 | **`PrefabName`** | `PrefabManager` | All registered game prefabs. |
 | **`WorldEventName`**| `VailWorldEvents` | Currently active search parties and dynamic events. |
+| **`GotoPoint/Coordinates/GameObject`**| `GameObject Hierarchy` | Pre-defined goto points found in the active scene. |
 
 ---
 
@@ -58,13 +72,37 @@ These types do not provide drop-down autocomplete suggestions. Instead, they for
 
 | ArgumentType | Suggested Use Case |
 | :--- | :--- |
-| **`String`** | Any generic text input, names, or raw strings. |
-| **`Integer`** | Whole numbers (e.g., indexes, array sizes, counts). |
-| **`Float`** | Decimal numbers (e.g., multipliers, speed, distance). |
+| **`Float`** | Decimal numbers (e.g., multipliers, speed). |
 | **`Count`** | Specifically hinting at a quantity of items or entities. |
 | **`Amount`** | Specifically hinting at a volume or damage value. |
-| **`Distance`** | Specifically hinting at a spatial radius or range. |
+| **`Distance`** | Specifically hinting at a spatial radius or range. (Float) |
+| **`Damage`** | Specifically hinting at a damage value. (Float) |
+| **`Lifetime`** | Specifically hinting at a duration or lifetime. (Float) |
+| **`Force`** | Specifically hinting at a physical force magnitude. (Float) |
 | **`GameObjectName`**| Hinting that the user needs to type an exact Unity Hierarchy GameObject name. |
 | **`Tag`** | Hinting at a Unity Tag. |
 | **`Layer`** | Hinting at a Unity Layer name or integer. |
 | **`SceneName/Index`**| Hinting at a Unity Scene name or build index number. |
+
+**Note on Float Correction:**
+Arguments classified under the internal float type pool (`Float`, `Distance`, `Damage`, `Lifetime`, `Force`, `Intensity/Off`, `Float/Off`) benefit from automatic float formatting correction. If a float is formatted incorrectly by the user, the engine will automatically parse and fix it during execution.
+
+---
+
+### 4. How Registration and Implementation Works
+
+External mods integrate with the Improved Debug Console by broadcasting a global message using RedLoader's `SendMessageAll` during `OnGameStart()`. You do not need a direct assembly reference to the console mod.
+
+You must pass the method name `"RegisterAdvancedCommand"` followed by five parameters:
+
+1. **`CommandName`** (`string`): Must exactly match your `[DebugCommand("name")]` attribute. Using an existing game or mod command name will overwrite it, allowing you to replace standard behaviors.
+2. **`Description`** (`string`): The text explaining what your command, which will be shown below the command input line.
+3. **`Arguments`** (`string[]`): An array of argument definitions using the `"ArgName:PoolName"` syntax (append `?` to `ArgName` for optional arguments). Pass `null` if the command requires no parameters.
+4. **`CustomPools`** (`Dictionary<string, string[]>`): A dictionary to provide your own autocomplete string arrays. Pass `null` if utilizing built-in pools or standard hint types.
+5. **`LogRegistration`** (`bool`): Set to `true` to print success or error validation logs in the console during development, or `false` for silent registration in release builds.
+
+**You are always required to pass all 5 arguments**
+
+**Implementation Reference:**
+
+[ImprovedDebugConsole - External Command Examples.cs](https://github.com/laserman120/ImprovedDebugConsole-External-Command-Examples/blob/main/ImprovedDebugConsole%20-%20External%20Command%20Examples.cs)
